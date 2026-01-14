@@ -6,7 +6,6 @@ const sub = math.subtract, add = math.add;
 
 export class FordDomain{
     constructor(p1,p2){
-
         this.points = {"p1":p1,"p2":p2};
         this.zValues = {};
         this.updateZvalues();
@@ -21,6 +20,20 @@ export class FordDomain{
         this.calculate_xyz();
         this.updateTransformations();
 
+    }
+
+    setLevel(level){
+        if(this.levels > level){
+            for (const key in this.transformations) {
+                if (this.transformations[key].level > level) {
+                    delete this.transformations[key];
+                }
+            }
+            this.levels = level;
+        }
+        while(this.levels < level){
+            this.addLevel();
+        }
     }
     
     addLevel(){

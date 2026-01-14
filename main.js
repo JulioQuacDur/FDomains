@@ -1,10 +1,27 @@
+import { Pane } from 'https://cdn.jsdelivr.net/npm/tweakpane@4.0.3/dist/tweakpane.min.js';
 import { create, all } from 'https://esm.sh/mathjs?bundle';
 import {FordDomain} from './mobius_math.js';
 const math = create(all);
 
 let ford = new FordDomain(math.complex(1/3,0),math.complex(2/3,0));
 
+const levelOptions = {
+    options: {
+        '0': 0,
+        '1': 1,
+        '2': 2,
+        '3': 3,
+        '4': 4,
+        '5': 5,
+        '6': 6,
+        '7': 7,
+    },
+};
 
+let config = {levels:0,};
+
+const pane = new Pane();
+pane.addBinding(config,'levels',levelOptions);
 
 let translations = 5;
 
@@ -64,6 +81,8 @@ const sketch = (p) => {
 
     p.draw = () => {
         let hovering = false;
+        ford.setLevel(config.levels)
+
         p.clear();
         drawVectors();
 
@@ -78,9 +97,13 @@ const sketch = (p) => {
         Object.values(ford.transformations).forEach(trans => {
             const radius = globalScale*trans.radius;
             const center = coordZToCanvasCoord(trans.center);
-            
+            const level = trans.level;
+
+
+            p.colorMode(p.HSB,360,100,100);
             p.noFill();
             p.strokeWeight(2);
+            p.stroke((level*40)%360, 100, 100)
             for(let l = -translations; l < translations; l++){
                 p.circle(center[0]+l*globalScale,center[1],2*radius);
             }
@@ -126,4 +149,3 @@ const sketch = (p) => {
 }
  
 new p5(sketch)
-
