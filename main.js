@@ -4,7 +4,9 @@ const math = create(all);
 
 let ford = new FordDomain(math.complex(1/3,0),math.complex(2/3,0));
 
-let translations = 2;
+
+
+let translations = 5;
 
 const sketch = (p) => {
     let centerPoint;
