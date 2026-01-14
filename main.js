@@ -84,21 +84,11 @@ const sketch = (p) => {
         ford.setLevel(config.levels)
 
         p.clear();
-        drawVectors();
-
-        for(const [key,value] of Object.entries(ford.points)){
-            const zPoint = coordZToCanvasCoord(value);
-            if(p.dist(p.mouseX,p.mouseY,zPoint[0],zPoint[1]) < 10){
-                hovering = true;
-                break;
-            }
-        }
 
         Object.values(ford.transformations).forEach(trans => {
             const radius = globalScale*trans.radius;
             const center = coordZToCanvasCoord(trans.center);
             const level = trans.level;
-
 
             p.colorMode(p.HSB,360,100,100);
             p.noFill();
@@ -108,6 +98,18 @@ const sketch = (p) => {
                 p.circle(center[0]+l*globalScale,center[1],2*radius);
             }
         });
+
+
+        for(const [key,value] of Object.entries(ford.points)){
+            const zPoint = coordZToCanvasCoord(value);
+            if(p.dist(p.mouseX,p.mouseY,zPoint[0],zPoint[1]) < 10){
+                hovering = true;
+                break;
+            }
+        }
+
+
+        drawVectors();
 
 
         if(hovering){

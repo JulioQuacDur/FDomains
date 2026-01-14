@@ -10,7 +10,6 @@ export class FordDomain{
         this.zValues = {};
         this.updateZvalues();
 
-        
         this.levels = 0;
         this.transformations = {};
         this.leaves = [];
@@ -64,17 +63,9 @@ export class FordDomain{
                 }
                 const newLabel1 = s1.concat(leaf[0],s1);
                 const newLabel2 = s2.concat(leaf[0],s2);
-                console.log("This are the matrices about to multiply")
-                console.log(l1Matrix)
-                console.log(leafMatrix)
-                console.log("These are the new labels");
-                console.log(newLabel1);
-                console.log(newLabel2);
                 const newMatrix1 = mul(l1Matrix,mul(leafMatrix,l1Matrix));
                 const newMatrix2 = mul(l2Matrix,mul(leafMatrix,l2Matrix));
-                console.log("These are the new matrices");
-                console.log(newMatrix1);
-                console.log(newMatrix2);
+
                 this.addTransformation(newLabel1,this.levels,newMatrix1);
                 this.addTransformation(newLabel2,this.levels,newMatrix2);
                 this.leaves.push([newLabel1,s1]);
@@ -82,7 +73,8 @@ export class FordDomain{
             }
         )
         this.calculateIsometricSpheres();
-        
+        console.log("These are the transformations")
+        console.log(this.transformations);
     }
 
     calculate_xyz(){
