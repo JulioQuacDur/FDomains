@@ -1,43 +1,14 @@
 import { create, all } from 'https://esm.sh/mathjs?bundle';
+import {FordDomain} from './mobius_math.js';
 const math = create(all);
 
-function drawArrow(p,base, vec, myColor) {
-    p.push();
-    p.stroke(myColor);
-    p.strokeWeight(3);
-    p.fill(myColor);
-    p.translate(base.x, base.y);
-    p.line(0, 0, vec.x, vec.y);
-    p.rotate(vec.heading());
-    let arrowSize = 7;
-    p.translate(vec.mag() - arrowSize, 0);
-    p.triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
-    p.pop();
-}
+let ford = new FordDomain(math.complex(1/3,0),math.complex(2/3,0));
 
-const points = {
-    "p1": math.complex(1/3,0),
-    "p2": math.complex(2/3,0)
-}
-
-const zvalues = {
-    "z1": math.subtract(points.p1,math.complex(0,0)),
-    "z2": math.subtract(points.p2,points.p1),
-    "z3": math.subtract(points.p2,math.complex(1,0))
-}
-
-
-
-function updateZvalues(){
-    zvalues.z1 = math.subtract(points.p1,math.complex(0,0));
-    zvalues.z2 = math.subtract(points.p2,points.p1);
-    zvalues.z3 = math.subtract(points.p2,math.complex(1,0))
-}
-
+let translations = 2;
 
 const sketch = (p) => {
     let centerPoint;
-    let globalScale = 100;
+    let globalScale = 200;
     let clickedPoint = null;
     
     function coordZToCanvasCoord(point){
@@ -46,42 +17,81 @@ const sketch = (p) => {
     }
 
     function canvasCoordToCoordZ(point){
-        return [
+        return math.complex(
             (point[0] - centerPoint[0]) / globalScale,
             -(point[1] - centerPoint[1]) / globalScale
-        ];
+        );
     }
-
     
     p.setup = () => {
         p.createCanvas(p.windowWidth,p.windowHeight);
         centerPoint = [p.width/2,p.height/2]
     }
 
+    function drawVectors(translation){
+        const p0 = coordZToCanvasCoord(math.complex(0,0))
+        const p1 = coordZToCanvasCoord(ford.points.p1)
+        const p2 = coordZToCanvasCoord(ford.points.p2)
+        const p3 = coordZToCanvasCoord(math.complex(1,0))
 
+        p.stroke('blue');
+        p.strokeWeight(2);
+        p.line(p0[0],p0[1],p1[0],p1[1]);
 
-    function drawVectors(){
-        let p1 = coordZToCanvasCoord(points.p1)
-        let p2 = coordZToCanvasCoord(points.p2)
-        let p3 = coordZToCanvasCoord(math.complex(1,0))
+        p.stroke('red');
+        p.strokeWeight(2);
+        p.line(p1[0],p1[1],p2[0],p2[1]);
 
-        let p0v = p.createVector(centerPoint[0],centerPoint[1])
-        let p1v = p.createVector(p1[0],p1[1])
-        let p2v = p.createVector(p2[0],p2[1])
+        p.stroke('green');
+        p.strokeWeight(2);
+        p.line(p2[0],p2[1],p3[0],p3[1]);
 
-        let v1 = p.createVector(p1[0]-centerPoint[0],p1[1]-centerPoint[1]);
-        let v2 = p.createVector(p2[0]-p1[0],p2[1]-p1[1])
-        let v3 = p.createVector(p3[0]-p2[0],p3[1]-p2[1])
+        p.stroke('blue');
+        p.strokeWeight(10);
+        p.point(p1[0],p1[1]);
 
-        drawArrow(p,p0v,v1,'blue');
-        drawArrow(p,p1v,v2,'red');
-        drawArrow(p,p2v,v3,'green');
+        p.stroke('red');
+        p.strokeWeight(10);
+        p.point(p2[0],p2[1]);
+
+        p.stroke('green');
+        p.strokeWeight(10);
+
     }
 
 
     p.draw = () => {
-        p.clear()
+        let hovering = false;
+        p.clear();
         drawVectors();
+
+        for(const [key,value] of Object.entries(ford.points)){
+            const zPoint = coordZToCanvasCoord(value);
+            if(p.dist(p.mouseX,p.mouseY,zPoint[0],zPoint[1]) < 10){
+                hovering = true;
+                break;
+            }
+        }
+
+        Object.values(ford.transformations).forEach(trans => {
+            const radius = globalScale*trans.radius;
+            const center = coordZToCanvasCoord(trans.center);
+            
+            p.noFill();
+            p.strokeWeight(2);
+            for(let l = -translations; l < translations; l++){
+                p.circle(center[0]+l*globalScale,center[1],2*radius);
+            }
+        });
+
+
+        if(hovering){
+            p.cursor('grab');
+        }else{
+            p.cursor(p.ARROW);
+        }
+
+
     }
 
     p.windowResized = () => {
@@ -89,11 +99,25 @@ const sketch = (p) => {
         centerPoint = [p.width/2,p.height/2]
     }
 
-    p.mousePressed = () => {}
+    p.mousePressed = () => {
+        for(const [key,value] of Object.entries(ford.points)){
+            const zPoint = coordZToCanvasCoord(value);
+            if(p.dist(p.mouseX,p.mouseY,zPoint[0],zPoint[1]) < 10){
+                clickedPoint = key;
+            }
+        }
+    }
 
-    p.mouseDragged = () => {}
+    p.mouseDragged = () => {
+        if(clickedPoint != null){
+            const newCoords = canvasCoordToCoordZ([p.mouseX,p.mouseY]);
+            ford.updatePoint(clickedPoint,newCoords)
+        }
+    }
 
-    p.mouseReleased = () => {}
+    p.mouseReleased = () => {
+        clickedPoint = null;
+    }
 
 
 
